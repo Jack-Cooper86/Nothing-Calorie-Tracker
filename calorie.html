@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<meta name="theme-color" content="#0a0a0a"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="CALORIE."/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<title>CALORIE.</title>
+<link rel="manifest" id="manifest-placeholder"/>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --surface: #111111;
+    --border: #1e1e1e;
+    --text: #f0f0f0;
+    --muted: #444444;
+    --dim: #2a2a2a;
+    --red: #e63946;
+    --red-glow: rgba(230,57,70,0.15);
+    --font: 'Share Tech Mono', 'Courier New', monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    height: 100%;
+    overscroll-behavior: none;
+  }
+  #app {
+    max-width: 430px;
+    margin: 0 auto;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  /* Header */
+  .header {
+    padding: 44px 24px 16px;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .header-eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .dot-live {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--red);
+    box-shadow: 0 0 8px var(--red);
+    animation: pulse-dot 2s ease-in-out infinite;
+  }
+  @keyframes pulse-dot {
+    0%,100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+  .eyebrow-text {
+    font-size: 9px;
+    letter-spacing: 4px;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+  .logo {
+    font-size: 30px;
+    font-weight: 400;
+    letter-spacing: -1px;
+    color: #fff;
+  }
+  .logo span { color: var(--red); }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .tab {
+    flex: 1;
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    color: var(--muted);
+    font-family: var(--font);
+    font-size: 9px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    padding: 14px 0;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .tab.active {
+    color: #fff;
+    border-bottom-color: var(--red);
+  }
+
+  /* Scroll area */
+  .scroll {
+    flex: 1;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 20px 24px 32px;
+  }
+  .scroll::-webkit-scrollbar { display: none; }
+
+  /* Stats */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    padding: 16px;
+    transition: border-color 0.3s;
+  }
+  .stat-card.accent { border-color: var(--red); }
+  .stat-value {
+    font-size: 34px;
+    line-height: 1;
+    color: var(--muted);
+    transition: all 0.3s;
+  }
+  .stat-card.accent .stat-value { color: var(--red); }
+  .stat-label {
+    font-size: 8px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-top: 5px;
+  }
+  .stat-value.bump {
+    transform: scale(1.08);
+    color: #fff !important;
+  }
+
+  /* Form */
+  .form-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    padding: 16px;
+    margin-bottom: 24px;
+  }
+  .form-label {
+    font-size: 8px;
+    letter-spacing: 3px;
+    color: var(--dim);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  input[type="text"], input[type="number"] {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 1px;
+    color: var(--text);
+    padding: 11px 12px;
+    font-size: 13px;
+    font-family: var(--font);
+    outline: none;
+    transition: border-color 0.2s;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  input[type="number"] { -moz-appearance: textfield; }
+  input::-webkit-outer-spin-button,
+  input::-webkit-inner-spin-button { -webkit-appearance: none; }
+  input:focus { border-color: #333; }
+  input::placeholder { color: #2e2e2e; }
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .btn-log {
+    margin-top: 10px;
+    width: 100%;
+    background: var(--red);
+    border: none;
+    color: #fff;
+    padding: 13px;
+    font-size: 10px;
+    font-family: var(--font);
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    cursor: pointer;
+    border-radius: 1px;
+    transition: background 0.15s, transform 0.1s;
+    active: scale(0.98);
+  }
+  .btn-log:active { transform: scale(0.98); background: #c1121f; }
+
+  /* Section label */
+  .section-label {
+    font-size: 8px;
+    letter-spacing: 3px;
+    color: #2e2e2e;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  /* Entry row */
+  .entry-row {
+    display: flex;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid #0f0f0f;
+    gap: 12px;
+  }
+  .entry-name {
+    flex: 1;
+    font-size: 13px;
+    color: #ccc;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .entry-time {
+    font-size: 8px;
+    color: #2e2e2e;
+    margin-top: 2px;
+    letter-spacing: 1px;
+  }
+  .entry-nums {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    flex-shrink: 0;
+  }
+  .entry-num {
+    text-align: right;
+  }
+  .entry-num .val { font-size: 13px; color: var(--red); }
+  .entry-num .unit { font-size: 8px; color: #2e2e2e; letter-spacing: 1px; }
+  .entry-num.prot .val { color: #555; }
+  .btn-del {
+    background: none;
+    border: none;
+    color: #222;
+    font-size: 16px;
+    cursor: pointer;
+    padding: 0;
+    font-family: var(--font);
+    line-height: 1;
+    transition: color 0.15s;
+    flex-shrink: 0;
+  }
+  .btn-del:active { color: var(--red); }
+
+  .empty {
+    color: #1e1e1e;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-align: center;
+    padding: 32px 0;
+  }
+
+  /* Calendar */
+  .cal-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 18px;
+  }
+  .cal-nav-btn {
+    background: none;
+    border: 1px solid var(--border);
+    color: #666;
+    width: 30px; height: 30px;
+    font-size: 16px;
+    cursor: pointer;
+    border-radius: 1px;
+    font-family: var(--font);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: border-color 0.2s;
+  }
+  .cal-nav-btn:active { border-color: var(--red); color: var(--red); }
+  .cal-month {
+    font-size: 10px;
+    letter-spacing: 4px;
+    color: #777;
+    text-transform: uppercase;
+  }
+  .cal-days-header {
+    display: grid;
+    grid-template-columns: repeat(7,1fr);
+    gap: 2px;
+    margin-bottom: 4px;
+  }
+  .cal-day-label {
+    text-align: center;
+    font-size: 7px;
+    color: #2a2a2a;
+    letter-spacing: 1px;
+    padding: 4px 0;
+  }
+  .cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7,1fr);
+    gap: 3px;
+    margin-bottom: 24px;
+  }
+  .cal-cell {
+    aspect-ratio: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border-radius: 2px;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: all 0.15s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .cal-cell.empty-cell { cursor: default; }
+  .cal-cell.today { border-color: #222; background: #111; }
+  .cal-cell.selected { background: var(--red); border-color: var(--red); }
+  .cal-cell .cal-num {
+    font-size: 11px;
+    color: #888;
+    line-height: 1;
+  }
+  .cal-cell.today .cal-num { color: #ccc; font-weight: bold; }
+  .cal-cell.selected .cal-num { color: #fff; }
+  .cal-dot {
+    width: 3px; height: 3px;
+    border-radius: 50%;
+    background: var(--red);
+    margin-top: 2px;
+  }
+  .cal-cell.selected .cal-dot { background: rgba(255,255,255,0.7); }
+
+  .sel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  .sel-totals {
+    display: flex;
+    gap: 12px;
+  }
+  .sel-total-val { font-size: 9px; color: var(--red); letter-spacing: 1px; }
+  .sel-total-pro { font-size: 9px; color: #444; letter-spacing: 1px; }
+
+  /* Install banner */
+  #install-banner {
+    display: none;
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    background: #111;
+    border-top: 1px solid var(--border);
+    padding: 14px 24px;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 100;
+    max-width: 430px;
+    margin: 0 auto;
+  }
+  #install-banner.show { display: flex; }
+  .install-text { font-size: 9px; color: #888; letter-spacing: 2px; text-transform: uppercase; }
+  .install-btn {
+    background: var(--red);
+    border: none;
+    color: #fff;
+    font-family: var(--font);
+    font-size: 9px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 8px 14px;
+    cursor: pointer;
+    border-radius: 1px;
+  }
+  .install-dismiss {
+    background: none;
+    border: none;
+    color: #333;
+    font-size: 16px;
+    cursor: pointer;
+    padding: 0 0 0 12px;
+    font-family: var(--font);
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="header">
+    <div class="header-eyebrow">
+      <div class="dot-live"></div>
+      <span class="eyebrow-text">nothing tracker</span>
+    </div>
+    <div class="logo">CALORIE<span>.</span></div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" id="tab-today" onclick="switchTab('today')">today</button>
+    <button class="tab" id="tab-calendar" onclick="switchTab('calendar')">calendar</button>
+  </div>
+
+  <!-- TODAY VIEW -->
+  <div class="scroll" id="view-today">
+    <div class="stats-grid">
+      <div class="stat-card accent">
+        <div class="stat-value" id="total-cal">0</div>
+        <div class="stat-label">kcal</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="total-prot">0</div>
+        <div class="stat-label">protein g</div>
+      </div>
+    </div>
+
+    <div class="form-card">
+      <div class="form-label">+ add entry</div>
+      <input type="text" id="inp-food" placeholder="food name" autocomplete="off" autocorrect="off" spellcheck="false"/>
+      <div class="form-row">
+        <input type="number" id="inp-cal" placeholder="kcal" inputmode="numeric"/>
+        <input type="number" id="inp-prot" placeholder="protein g" inputmode="numeric"/>
+      </div>
+      <button class="btn-log" onclick="addEntry()">log</button>
+    </div>
+
+    <div class="section-label" id="today-date-label"></div>
+    <div id="today-entries"></div>
+  </div>
+
+  <!-- CALENDAR VIEW -->
+  <div class="scroll" id="view-calendar" style="display:none">
+    <div class="cal-nav">
+      <button class="cal-nav-btn" onclick="changeMonth(-1)">&#8249;</button>
+      <span class="cal-month" id="cal-month-label"></span>
+      <button class="cal-nav-btn" onclick="changeMonth(1)">&#8250;</button>
+    </div>
+    <div class="cal-days-header">
+      <div class="cal-day-label">su</div>
+      <div class="cal-day-label">mo</div>
+      <div class="cal-day-label">tu</div>
+      <div class="cal-day-label">we</div>
+      <div class="cal-day-label">th</div>
+      <div class="cal-day-label">fr</div>
+      <div class="cal-day-label">sa</div>
+    </div>
+    <div class="cal-grid" id="cal-grid"></div>
+
+    <div class="sel-header">
+      <div class="section-label" id="sel-date-label" style="margin-bottom:0"></div>
+      <div class="sel-totals" id="sel-totals"></div>
+    </div>
+    <div id="cal-entries"></div>
+  </div>
+</div>
+
+<div id="install-banner">
+  <span class="install-text">add to home screen</span>
+  <button class="install-btn" id="install-btn">install</button>
+  <button class="install-dismiss" onclick="dismissInstall()">×</button>
+</div>
+
+<script>
+// ── Storage ──────────────────────────────────────────────────
+const STORAGE_KEY = 'nothing_cal_v1';
+function loadLogs() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); }
+  catch { return {}; }
+}
+function saveLogs() { localStorage.setItem(STORAGE_KEY, JSON.stringify(logs)); }
+
+let logs = loadLogs();
+
+// ── State ─────────────────────────────────────────────────────
+const now = new Date();
+let calYear = now.getFullYear();
+let calMonth = now.getMonth();
+let selectedDate = toKey(now);
+let currentTab = 'today';
+
+const MONTHS = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+
+function toKey(d) {
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+function todayKey() { return toKey(new Date()); }
+function formatTime(iso) {
+  const d = new Date(iso);
+  return d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+}
+function formatDateLabel(dateKey) {
+  const d = new Date(dateKey + 'T12:00:00');
+  return d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'}).toUpperCase();
+}
+
+// ── Tab Switch ────────────────────────────────────────────────
+function switchTab(tab) {
+  currentTab = tab;
+  document.getElementById('view-today').style.display = tab === 'today' ? 'block' : 'none';
+  document.getElementById('view-calendar').style.display = tab === 'calendar' ? 'block' : 'none';
+  document.getElementById('tab-today').className = 'tab' + (tab==='today'?' active':'');
+  document.getElementById('tab-calendar').className = 'tab' + (tab==='calendar'?' active':'');
+  if (tab === 'calendar') renderCalendar();
+}
+
+// ── Today ─────────────────────────────────────────────────────
+function renderToday() {
+  const key = todayKey();
+  const entries = logs[key] || [];
+  const totalCal = entries.reduce((s,e) => s + e.calories, 0);
+  const totalProt = entries.reduce((s,e) => s + e.protein, 0);
+
+  document.getElementById('total-cal').textContent = totalCal;
+  document.getElementById('total-prot').textContent = totalProt;
+  document.getElementById('today-date-label').textContent = formatDateLabel(key);
+
+  const container = document.getElementById('today-entries');
+  container.innerHTML = '';
+  if (!entries.length) {
+    container.innerHTML = '<div class="empty">— nothing logged —</div>';
+    return;
+  }
+  [...entries].reverse().forEach(e => {
+    container.appendChild(buildEntryRow(e, key));
+  });
+}
+
+function addEntry() {
+  const food = document.getElementById('inp-food').value.trim();
+  const cal = parseFloat(document.getElementById('inp-cal').value) || 0;
+  const prot = parseFloat(document.getElementById('inp-prot').value) || 0;
+  if (!food || !cal) return;
+
+  const key = todayKey();
+  if (!logs[key]) logs[key] = [];
+  logs[key].push({ id: Date.now(), food, calories: cal, protein: prot, time: new Date().toISOString() });
+  saveLogs();
+
+  document.getElementById('inp-food').value = '';
+  document.getElementById('inp-cal').value = '';
+  document.getElementById('inp-prot').value = '';
+
+  // bump animation
+  const calEl = document.getElementById('total-cal');
+  calEl.classList.add('bump');
+  setTimeout(() => calEl.classList.remove('bump'), 400);
+
+  renderToday();
+}
+
+function deleteEntry(dateKey, id) {
+  logs[dateKey] = (logs[dateKey] || []).filter(e => e.id !== id);
+  saveLogs();
+  if (currentTab === 'today') renderToday();
+  else renderCalendar();
+}
+
+function buildEntryRow(entry, dateKey) {
+  const row = document.createElement('div');
+  row.className = 'entry-row';
+  row.innerHTML = `
+    <div style="flex:1;min-width:0">
+      <div class="entry-name">${entry.food}</div>
+      <div class="entry-time">${formatTime(entry.time)}</div>
+    </div>
+    <div class="entry-nums">
+      <div class="entry-num">
+        <div class="val">${entry.calories}</div>
+        <div class="unit">kcal</div>
+      </div>
+      ${entry.protein > 0 ? `<div class="entry-num prot"><div class="val">${entry.protein}</div><div class="unit">g</div></div>` : ''}
+    </div>
+    <button class="btn-del" onclick="deleteEntry('${dateKey}', ${entry.id})">×</button>
+  `;
+  return row;
+}
+
+// ── Calendar ──────────────────────────────────────────────────
+function changeMonth(dir) {
+  calMonth += dir;
+  if (calMonth < 0) { calMonth = 11; calYear--; }
+  if (calMonth > 11) { calMonth = 0; calYear++; }
+  renderCalendar();
+}
+
+function renderCalendar() {
+  document.getElementById('cal-month-label').textContent = `${MONTHS[calMonth]} ${calYear}`;
+
+  const grid = document.getElementById('cal-grid');
+  grid.innerHTML = '';
+
+  const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+  const firstDay = new Date(calYear, calMonth, 1).getDay();
+  const todKey = todayKey();
+
+  for (let i = 0; i < firstDay; i++) {
+    const cell = document.createElement('div');
+    cell.className = 'cal-cell empty-cell';
+    grid.appendChild(cell);
+  }
+
+  for (let d = 1; d <= daysInMonth; d++) {
+    const key = `${calYear}-${String(calMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const hasEntries = (logs[key] || []).length > 0;
+    const isTod = key === todKey;
+    const isSel = key === selectedDate;
+
+    const cell = document.createElement('div');
+    cell.className = 'cal-cell' + (isTod ? ' today' : '') + (isSel ? ' selected' : '');
+    cell.innerHTML = `<span class="cal-num">${d}</span>${hasEntries ? '<div class="cal-dot"></div>' : ''}`;
+    cell.addEventListener('click', () => { selectedDate = key; renderCalendar(); });
+    grid.appendChild(cell);
+  }
+
+  // Selected day entries
+  const selEntries = logs[selectedDate] || [];
+  const selCal = selEntries.reduce((s,e) => s + e.calories, 0);
+  const selProt = selEntries.reduce((s,e) => s + e.protein, 0);
+
+  document.getElementById('sel-date-label').textContent = formatDateLabel(selectedDate);
+  const totalsEl = document.getElementById('sel-totals');
+  totalsEl.innerHTML = selEntries.length
+    ? `<span class="sel-total-val">${selCal} kcal</span><span class="sel-total-pro">${selProt}g prot</span>`
+    : '';
+
+  const calEntries = document.getElementById('cal-entries');
+  calEntries.innerHTML = '';
+  if (!selEntries.length) {
+    calEntries.innerHTML = '<div class="empty">— nothing logged —</div>';
+    return;
+  }
+  [...selEntries].reverse().forEach(e => {
+    calEntries.appendChild(buildEntryRow(e, selectedDate));
+  });
+}
+
+// ── Enter key for log ─────────────────────────────────────────
+document.getElementById('inp-prot').addEventListener('keydown', e => {
+  if (e.key === 'Enter') addEntry();
+});
+document.getElementById('inp-cal').addEventListener('keydown', e => {
+  if (e.key === 'Enter') addEntry();
+});
+document.getElementById('inp-food').addEventListener('keydown', e => {
+  if (e.key === 'Enter') document.getElementById('inp-cal').focus();
+});
+
+// ── PWA: Manifest (inline) ────────────────────────────────────
+const manifest = {
+  name: "CALORIE.",
+  short_name: "CALORIE.",
+  description: "Nothing-aesthetic calorie tracker",
+  start_url: ".",
+  display: "standalone",
+  background_color: "#0a0a0a",
+  theme_color: "#0a0a0a",
+  orientation: "portrait",
+  icons: [
+    {
+      src: "data:image/svg+xml," + encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' fill='%230a0a0a'/><circle cx='96' cy='96' r='6' fill='%23e63946'/><text x='96' y='130' font-family='monospace' font-size='52' fill='%23f0f0f0' text-anchor='middle' font-weight='bold'>C</text></svg>`),
+      sizes: "192x192",
+      type: "image/svg+xml",
+      purpose: "any maskable"
+    }
+  ]
+};
+const blob = new Blob([JSON.stringify(manifest)], {type:'application/json'});
+const manifestURL = URL.createObjectURL(blob);
+document.getElementById('manifest-placeholder').href = manifestURL;
+
+// ── PWA: Service Worker ───────────────────────────────────────
+if ('serviceWorker' in navigator) {
+  const swCode = `
+const CACHE = 'nothing-cal-v1';
+self.addEventListener('install', e => {
+  self.skipWaiting();
+});
+self.addEventListener('activate', e => {
+  clients.claim();
+});
+self.addEventListener('fetch', e => {
+  e.respondWith(
+    caches.match(e.request).then(r => r || fetch(e.request).catch(() =>
+      new Response('Offline', {status:503})
+    ))
+  );
+});
+  `;
+  const swBlob = new Blob([swCode], {type: 'application/javascript'});
+  const swURL = URL.createObjectURL(swBlob);
+  navigator.serviceWorker.register(swURL, {scope: './'}).catch(()=>{});
+}
+
+// ── PWA: Install prompt ───────────────────────────────────────
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  if (!localStorage.getItem('install-dismissed')) {
+    document.getElementById('install-banner').classList.add('show');
+  }
+});
+document.getElementById('install-btn').addEventListener('click', () => {
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(() => {
+      deferredPrompt = null;
+      document.getElementById('install-banner').classList.remove('show');
+    });
+  }
+});
+function dismissInstall() {
+  localStorage.setItem('install-dismissed', '1');
+  document.getElementById('install-banner').classList.remove('show');
+}
+
+// ── Init ──────────────────────────────────────────────────────
+renderToday();
+</script>
+</body>
+</html>
